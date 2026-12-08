@@ -1,0 +1,29 @@
+name: iOS Build (AdSpark)
+
+# One-time setup before the first run (see README.md):
+#   1. `npx eas-cli@latest init` to link the EAS project (writes projectId to app.json)
+#   2. Add repo secret EXPO_TOKEN (Expo access token)
+#   3. Run this workflow from Actions. Nothing is submitted to TestFlight
+#      automatically — submission is a separate, manual step.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: EAS iOS build
+        run: npx eas-cli@latest build --platform ios --profile production --non-interactive --no-wait
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
